@@ -124,6 +124,22 @@
 .cn-sheet:last-child { break-after: auto; page-break-after: auto; }
 .cn-sheet-p { width: 200mm; height: 287mm; }
 .cn-sheet-l { width: 287mm; height: 200mm; }
+/* ครึ่ง A4: ป้ายย่อ 0.69 เท่า (zoom) 2 ใบ/แผ่น — ป้ายตั้ง = A4 หันนอน วางซ้าย-ขวา · ป้ายนอน = A4 หันตั้ง วางบน-ล่าง */
+.cn-sheet-half { display: flex; gap: 4mm; }
+.cn-sheet-half.cn-sheet-l { width: 200mm; height: 287mm; flex-direction: column; }
+.cn-sheet-half.cn-sheet-p { width: 287mm; height: 200mm; flex-direction: row; }
+.cn-half { zoom: 0.69; flex: none; }
+/* ครึ่ง A4: บรรทัดยกลังขยายให้อ่านชัดหลังย่อป้าย */
+.cn-half .cn-pack { padding: 3.2mm 0 4.4mm; }
+.cn-half .cn-pack-l { font-size: 12.8mm; }
+.cn-half .cn-pack-p { font-size: 21mm; }
+.cn-half .cn-pack-b { font-size: 10.4mm; }
+.cn-half .cn-sl .cn-pack-l { font-size: 14mm; }
+.cn-half .cn-sl .cn-pack-p { font-size: 21.4mm; }
+.cn-half .cn-sl .cn-pack-b { font-size: 11.2mm; }
+.cn-half .cn-pl-left .cn-pack-l { font-size: 12.6mm; }
+.cn-half .cn-pl-left .cn-pack-p { font-size: 23mm; }
+.cn-half .cn-pl-left .cn-pack-b { font-size: 11.2mm; }
 
 @media print {
   #cn-area { display: none !important; }

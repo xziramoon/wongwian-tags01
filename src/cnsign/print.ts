@@ -26,7 +26,9 @@ function printOrient(orient: CnOrient, items: CnSignData[], settings?: CnSignSet
         }
         const style = document.createElement('style');
         style.id = PAGE_STYLE_ID;
-        style.textContent = `@page { size: A4 ${orient}; margin: 5mm; }`;
+        const half = (settings ?? getCnSettings()).size === 'half';
+        const pageOrient = half ? (orient === 'portrait' ? 'landscape' : 'portrait') : orient; // ครึ่ง A4: ป้ายตั้ง → A4 หันนอน 2 ใบซ้าย-ขวา
+        style.textContent = `@page { size: A4 ${pageOrient}; margin: 5mm; }`;
         document.head.appendChild(style);
         document.body.classList.add('print-cnsign');
         const done = () => {

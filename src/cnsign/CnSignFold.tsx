@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useQueueStore } from '../store/queueStore';
 import { CnScaled } from './CnSignViews';
-import { CN_INK_LEVELS, CN_ORIENTS, CN_REDS, CN_STYLES, DEFAULT_CN_SETTINGS, type CnSignSettings } from './config';
+import { CN_INK_LEVELS, CN_ORIENTS, CN_REDS, CN_SIZES, CN_STYLES, DEFAULT_CN_SETTINGS, type CnSignSettings } from './config';
 import { cnPageCount, queueToCnData, type CnSignData } from './data';
 import { printCnColorTests, printCnSign, sendCnColorTests, sendCnSignRemote } from './print';
 import { useCnSettings, useCnStore } from './store';
@@ -100,6 +100,17 @@ export default function CnSignFold() {
                   </button>
                 ))}
               </div>
+            </div>
+            <div className="cfg-full">
+              <span className="cfg-lbl">ขนาดป้าย</span>
+              <div className="flip-theme-row">
+                {CN_SIZES.map((t) => (
+                  <button key={t.value} className="btn btn-preset" aria-pressed={raw.size === t.value} onClick={() => update('size', t.value)}>
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+              <span className="fold-hint">ครึ่ง A4 = ย่อป้าย พิมพ์ 2 ใบต่อแผ่น A4 แล้วตัดครึ่ง (ป้ายตั้งวางซ้าย-ขวา · ป้ายนอนวางบน-ล่าง)</span>
             </div>
             {TEXTS.map(({ key, label }) => (
               <div key={key}>
