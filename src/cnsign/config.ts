@@ -19,11 +19,21 @@ export const CN_KEYS = { settings: 'cnSign.settings' };
 
 /* ความเข้มสี: เครื่องพิมพ์สีบางเครื่อง (หมึกจาง/ตั้งโหมดประหยัด) พิมพ์ออกมาซีด
  * normal = ตามสีจริง · rich = แดงเข้มอิ่มขึ้น + ตัวเลขราคาหนาขึ้น + เทาเข้ม + เส้นหนา · max = เข้มสุด */
+/* ขนาดป้าย: full = เต็มแผ่น A4 · half = ครึ่ง A4 (ย่อป้ายเดิม 0.69 เท่า พิมพ์ 2 ใบ/แผ่น แล้วตัดครึ่ง) — ตรงกับ TAG_PRINTER.html และแอปมือถือ */
+export type CnSize = 'full' | 'half';
+export const CN_HALF_SCALE = 0.69;
+export const CN_SIZES: { value: CnSize; label: string }[] = [
+  { value: 'full', label: 'เต็ม A4' },
+  { value: 'half', label: 'ครึ่ง A4' },
+];
+export const cnScale = (size: CnSize | undefined): number => (size === 'half' ? CN_HALF_SCALE : 1);
+
 export type CnInk = 'normal' | 'rich' | 'max';
 
 export interface CnSignSettings {
   style: CnStyle; // ค่าเริ่มต้นของสไตล์
   orient: CnOrient;
+  size: CnSize;
   shopCn: string;
   shopTh: string;
   corner: string;
@@ -36,6 +46,7 @@ export interface CnSignSettings {
 export const DEFAULT_CN_SETTINGS: CnSignSettings = {
   style: 'strip',
   orient: 'portrait',
+  size: 'full',
   shopCn: '黄六盛',
   shopTh: 'อึ้งลักเส็ง',
   corner: 'ปลีก-ส่ง',
