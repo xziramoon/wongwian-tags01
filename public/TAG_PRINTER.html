@@ -706,6 +706,11 @@
   .cn-sheet:last-child { break-after: auto; page-break-after: auto; margin-bottom: 0; }
   .cn-sheet-p { width: 200mm; height: 287mm; }
   .cn-sheet-l { width: 287mm; height: 200mm; }
+  /* ครึ่ง A4: ป้ายย่อ 0.69 เท่า (zoom) 2 ใบ/แผ่น — ป้ายแนวตั้ง = A4 หันนอน วางซ้าย-ขวา · ป้ายแนวนอน = A4 หันตั้ง วางบน-ล่าง (ตรงกับ CN_HALF_SCALE ใน src/cnsign/config.ts) */
+  .cn-sheet-half { display: flex; gap: 4mm; }
+  .cn-sheet-half.cn-sheet-l { width: 200mm; height: 287mm; flex-direction: column; }
+  .cn-sheet-half.cn-sheet-p { width: 287mm; height: 200mm; flex-direction: row; }
+  .cn-half { zoom: 0.69; flex: none; }
   @media print {
     body.mode-cn .cn-sheet { margin: 0; box-shadow: none; }
   }
@@ -745,7 +750,7 @@
  * และ src/constants.ts: ABLY_API_KEY / PRINT_TAGS_CHANNEL / PRINT_EVENT_NAME)
  * ใช้ wss พอร์ต 443 เท่านั้น ทนไฟร์วอลล์ Wi-Fi ร้าน/ออฟฟิศทั่วไป
  * ============================================================ */
-var PRINTER_BUILD = '2026-11-05d'; /* ⚠️ เปลี่ยนทุกครั้งที่แก้ไฟล์นี้ — เครื่องพิมพ์ที่เปิดค้างจะรีโหลดเองภายใน 5 นาที */
+var PRINTER_BUILD = '2026-11-28a'; /* ⚠️ เปลี่ยนทุกครั้งที่แก้ไฟล์นี้ — เครื่องพิมพ์ที่เปิดค้างจะรีโหลดเองภายใน 5 นาที */
 var ABLY_API_KEY = '8nH3AQ.PvSlnw:CWEkBBL-RYpuLLgRyfLQIxivigFmhnbd2EzDD3oZvh8';
 var CHANNEL_NAME = 'branch-nuea-print-tags';
 var EVENT_NAME = 'print';
@@ -1537,6 +1542,7 @@ function normalizeFlipSettings(raw) {
     m[k] = String(m[k] != null ? m[k] : FLIP_DEFAULTS[k]);
   });
   m.mono = m.mono === true;
+  m.size = m.size === 'half' ? 'half' : 'full';
   if (m.theme !== 'ink' && m.theme !== 'korean' && m.theme !== 'plain') m.theme = 'ink';
   m.priceFont = typeof m.priceFont === 'string' ? m.priceFont : '';
   if (!/^#[0-9a-f]{3,8}$/i.test(String(m.red))) m.red = FLIP_DEFAULTS.red;
@@ -1847,7 +1853,7 @@ function printFlipSheets() {
  * payload: data.cnsign = { orient: 'portrait'|'landscape', settings, items:[CnSignData] }
  * ถ้าแก้ต้นทาง ต้องแก้ที่นี่ด้วย
  * ============================================================ */
-var CN_DEFAULTS = { style: 'strip', orient: 'portrait', shopCn: '黄六盛', shopTh: 'อึ้งลักเส็ง', corner: 'ปลีก-ส่ง', unit: 'บาท', red: '#C0141C', mono: false, ink: 'rich' };
+var CN_DEFAULTS = { style: 'strip', orient: 'portrait', size: 'full', shopCn: '黄六盛', shopTh: 'อึ้งลักเส็ง', corner: 'ปลีก-ส่ง', unit: 'บาท', red: '#C0141C', mono: false, ink: 'rich' };
 /* ความเข้มสี (ตรงกับ src/cnsign/config.ts): l = คูณความสว่างแดง · s = คูณความอิ่มสี · stroke = ขอบหนาเพิ่มให้ตัวเลขแดง (มม.) */
 var CN_INK_PARAMS = { normal: { l: 1, s: 1, stroke: 0 }, rich: { l: 0.88, s: 1.08, stroke: 0.35 }, max: { l: 0.76, s: 1.15, stroke: 0.7 } };
 function cnBoostRed(hex, ink) {
@@ -1976,24 +1982,37 @@ function renderCnSign(cn) {
   return loadCnFonts(s).then(function () {
     var html = '';
     var count = 0;
+    var half = s.size === 'half';
+    var cls = 'cn-sheet cn-sheet-' + (orient === 'portrait' ? 'p' : 'l') + (half ? ' cn-sheet-half' : '');
+    var pending = [];
+    var flushHalf = function () {
+      if (pending.length) html += '<div class="' + cls + '">' + pending.join('') + '</div>';
+      pending = [];
+    };
     items.forEach(function (d) {
       for (var k = 0; k < d.qty; k++) {
-        html += '<div class="cn-sheet cn-sheet-' + (orient === 'portrait' ? 'p' : 'l') + '">' + cnSignHTML(d, s) + '</div>';
+        if (half) {
+          pending.push('<div class="cn-half">' + cnSignHTML(d, s) + '</div>');
+          if (pending.length === 2) flushHalf();
+        } else {
+          html += '<div class="' + cls + '">' + cnSignHTML(d, s) + '</div>';
+        }
         count++;
       }
     });
+    flushHalf();
     document.getElementById('cn-sheets').innerHTML = html;
     document.body.classList.remove('mode-flip');
     document.body.classList.add('mode-cn');
-    return { count: count, orient: orient };
+    return { count: count, orient: orient, half: half, sheets: half ? Math.ceil(count / 2) : count };
   });
 }
 
 /* พิมพ์ป้ายจีน: @page A4 ตามแนวกระดาษ ขอบ 5 มม. ติดชั่วคราวแล้วคืนค่า */
-function printCnSheets(orient) {
+function printCnSheets(orient, half) {
   var style = document.createElement('style');
   style.id = 'cn-page-style';
-  style.textContent = '@page { size: A4 ' + orient + '; margin: 5mm; }';
+  style.textContent = '@page { size: A4 ' + (half ? (orient === 'portrait' ? 'landscape' : 'portrait') : orient) + '; margin: 5mm; }';
   document.head.appendChild(style);
   return new Promise(function (resolve) {
     var finish = function () {
@@ -2137,9 +2156,9 @@ function processMessage(data) {
   if (data.cnsign) {
     hideWarning();
     return renderCnSign(data.cnsign).then(function (r) {
-      document.getElementById('tbLastPrint').textContent = fmtTime(new Date()) + ' · ป้ายจีน A4 ' + r.count + ' แผ่น (' + (r.orient === 'portrait' ? 'แนวตั้ง' : 'แนวนอน') + ')';
+      document.getElementById('tbLastPrint').textContent = fmtTime(new Date()) + ' · ป้ายจีน ' + (r.half ? 'ครึ่ง A4 ' + r.count + ' ใบ/' + r.sheets + ' แผ่น' : 'A4 ' + r.count + ' แผ่น') + ' (' + (r.orient === 'portrait' ? 'แนวตั้ง' : 'แนวนอน') + ')';
       beep();
-      return printCnSheets(r.orient);
+      return printCnSheets(r.orient, r.half);
     });
   }
   if (data.flip) {
