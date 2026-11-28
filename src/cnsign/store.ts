@@ -1,13 +1,16 @@
 import { useMemo } from 'react';
 import { create } from 'zustand';
 import { useQueueStore } from '../store/queueStore';
-import { CN_KEYS, DEFAULT_CN_SETTINGS, type CnOrient, type CnSignSettings } from './config';
+import { CN_KEYS, DEFAULT_CN_SETTINGS, cnEffective, type CnOrient, type CnSignSettings } from './config';
 import type { CnSignData } from './data';
 
 function loadSettings(): CnSignSettings {
   try {
     const raw = localStorage.getItem(CN_KEYS.settings);
-    if (raw) return { ...DEFAULT_CN_SETTINGS, ...JSON.parse(raw) };
+    if (raw) {
+      const m = { ...DEFAULT_CN_SETTINGS, ...JSON.parse(raw) };
+      return m.size === 'tent' ? { ...m, size: 'full', tentOn: true } : m; // ค่าเก่า: เต็นท์เคยเป็นตัวเลือกขนาด
+    }
   } catch {
     /* storage เสีย/ถูกบล็อก — ใช้ค่าเริ่มต้น */
   }
@@ -55,10 +58,10 @@ export const useCnStore = create<CnState>((set) => ({
 export function useCnSettings(): CnSignSettings {
   const s = useCnStore((st) => st.settings);
   const printMono = useQueueStore((st) => st.config.printMono);
-  return useMemo(() => (printMono && !s.mono ? { ...s, mono: true } : s), [s, printMono]);
+  return useMemo(() => (printMono && !s.mono ? { ...cnEffective(s), mono: true } : cnEffective(s)), [s, printMono]);
 }
 
 export const getCnSettings = (): CnSignSettings => {
   const s = useCnStore.getState().settings;
-  return useQueueStore.getState().config.printMono && !s.mono ? { ...s, mono: true } : s;
+  return useQueueStore.getState().config.printMono && !s.mono ? { ...cnEffective(s), mono: true } : cnEffective(s);
 };

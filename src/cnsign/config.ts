@@ -74,6 +74,7 @@ export interface CnSignSettings {
   red: string;
   mono: boolean;
   ink: CnInk;
+  tentOn: boolean; // พิมพ์เป็นป้ายเต็นท์ (แยกจากขนาดป้ายจีนเต็ม/ครึ่ง A4 — ตัวส่งไปเครื่องพิมพ์แปลงเป็น size 'tent')
   tentScale: number; // ขนาดป้ายเต็นท์ (1 = 100%)
 }
 
@@ -88,6 +89,7 @@ export const DEFAULT_CN_SETTINGS: CnSignSettings = {
   red: INK_RED,
   mono: false,
   ink: 'rich',
+  tentOn: false,
   tentScale: 1,
 };
 
@@ -197,3 +199,9 @@ export const CN_COLOR_TESTS: { label: string; ink: CnInk; red?: string }[] = [
 ];
 
 export const cnRed = (s: CnSignSettings): string => (s.mono ? CN_MONO_INK : boostRed(s.red, s.ink));
+
+/* ขนาดกระดาษของป้ายจีน A4 (เต็นท์แยกเป็นอีกชุดตั้งค่า) */
+export const CN_A4_SIZES = CN_SIZES.filter((t) => t.value !== 'tent');
+/* ค่าที่ใช้จริง: เปิดเต็นท์ → size 'tent' · ค่าเก่าที่เคยเก็บ size 'tent' ถือเป็นเต็นท์เปิด */
+export const cnEffective = (s: CnSignSettings): CnSignSettings => ({ ...s, size: s.tentOn || s.size === 'tent' ? 'tent' : s.size });
+export const cnA4Size = (s: CnSignSettings): CnSize => (s.size === 'tent' ? 'full' : s.size);
