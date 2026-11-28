@@ -20,12 +20,28 @@ export const CN_KEYS = { settings: 'cnSign.settings' };
 /* ความเข้มสี: เครื่องพิมพ์สีบางเครื่อง (หมึกจาง/ตั้งโหมดประหยัด) พิมพ์ออกมาซีด
  * normal = ตามสีจริง · rich = แดงเข้มอิ่มขึ้น + ตัวเลขราคาหนาขึ้น + เทาเข้ม + เส้นหนา · max = เข้มสุด */
 /* ขนาดป้าย: full = เต็มแผ่น A4 · half = ครึ่ง A4 (ย่อป้ายเดิม 0.69 เท่า พิมพ์ 2 ใบ/แผ่น แล้วตัดครึ่ง) — ตรงกับ TAG_PRINTER.html และแอปมือถือ */
-export type CnSize = 'full' | 'half';
+export type CnSize = 'full' | 'half' | 'tent';
 export const CN_HALF_SCALE = 0.69;
 export const CN_SIZES: { value: CnSize; label: string }[] = [
   { value: 'full', label: 'เต็ม A4' },
   { value: 'half', label: 'ครึ่ง A4' },
+  { value: 'tent', label: 'เต็นท์ชั้นล่าง' },
 ];
+/* เต็นท์ชั้นล่าง: หน้าป้ายแยกต่างหาก (CnTentTag.tsx) ไม่ใช้สไตล์/แนวกระดาษของป้ายจีน */
+export const CN_TENT = {
+  w: 100, // หน้าป้าย กว้าง × สูง (มม.) — พับครึ่งแล้วสูง ≤ 4 ซม.
+  h: 42,
+  perSheet: 6, // 2 คอลัมน์ × 3 แถว บน A4 (แผ่นคลี่ 100 × 84)
+  pieceAvail: 46, pieceCap: 26, // ราคาปลีกเมื่อมีราคาลัง: ความกว้างที่ใช้ได้ / เพดานขนาดตัวเลข (มม.)
+  soloAvail: 72, soloCap: 30, // ไม่มีราคาลัง: ราคาปลีกเต็มหน้า
+  packAvail: 37, packCap: 20, // ราคาลัง
+};
+/* ขนาดตัวเลขราคา (มม.): กว้างพอดีช่อง แต่ไม่เกินเพดาน — ตัวเลขพู่กันกว้าง ≈ 0.64em/หลัก · จุลภาค ≈ 0.3em */
+export const tentFontMm = (text: string, availMm: number, capMm: number): number => {
+  const w = Array.from(text).reduce((n, c) => n + (c === ',' || c === '.' ? 0.3 : 0.64), 0.1);
+  return Math.min(capMm, availMm / Math.max(w, 1));
+};
+
 export const cnScale = (size: CnSize | undefined): number => (size === 'half' ? CN_HALF_SCALE : 1);
 
 export type CnInk = 'normal' | 'rich' | 'max';

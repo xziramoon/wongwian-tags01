@@ -26,8 +26,8 @@ function printOrient(orient: CnOrient, items: CnSignData[], settings?: CnSignSet
         }
         const style = document.createElement('style');
         style.id = PAGE_STYLE_ID;
-        const half = (settings ?? getCnSettings()).size === 'half';
-        const pageOrient = half ? (orient === 'portrait' ? 'landscape' : 'portrait') : orient; // ครึ่ง A4: ป้ายตั้ง → A4 หันนอน 2 ใบซ้าย-ขวา
+        const size = (settings ?? getCnSettings()).size;
+        const pageOrient = size === 'tent' ? 'portrait' : size === 'half' ? (orient === 'portrait' ? 'landscape' : 'portrait') : orient; // ครึ่ง A4: ป้ายตั้ง → A4 หันนอน 2 ใบซ้าย-ขวา
         style.textContent = `@page { size: A4 ${pageOrient}; margin: 5mm; }`;
         document.head.appendChild(style);
         document.body.classList.add('print-cnsign');
@@ -45,13 +45,17 @@ function printOrient(orient: CnOrient, items: CnSignData[], settings?: CnSignSet
   });
 }
 
+/* เต็นท์ชั้นล่างพิมพ์ A4 ตั้งเสมอ — รวมเป็นงานเดียว ไม่แยกตามแนวกระดาษ */
+const groupJobs = (items: CnSignData[]): Record<CnOrient, CnSignData[]> =>
+  getCnSettings().size === 'tent' ? { portrait: items, landscape: [] } : splitByOrient(items);
+
 export async function printCnSign(items: CnSignData[], source: QueueItem[]) {
   const toast = useUIStore.getState().showToast;
   if (!items.length) {
     toast('ยังไม่มีป้ายจีน A4 ให้พิมพ์ — เลือกแบบ "ป้ายจีน A4" ให้สินค้าในคิวก่อน', 'error');
     return;
   }
-  const groups = splitByOrient(items);
+  const groups = groupJobs(items);
   for (const o of ORIENTS) {
     if (groups[o].length) await printOrient(o, groups[o]);
   }
@@ -65,7 +69,7 @@ export async function sendCnSignRemote(items: CnSignData[], source: QueueItem[])
     toast('ยังไม่มีป้ายจีน A4 ให้ส่งพิมพ์ — เลือกแบบ "ป้ายจีน A4" ให้สินค้าในคิวก่อน', 'error');
     return;
   }
-  const groups = splitByOrient(items);
+  const groups = groupJobs(items);
   try {
     for (const o of ORIENTS) {
       if (groups[o].length) {
@@ -84,7 +88,7 @@ export async function sendCnSignRemote(items: CnSignData[], source: QueueItem[])
 export async function printCnColorTests() {
   const base = getCnSettings();
   for (const t of CN_COLOR_TESTS) {
-    await printOrient('portrait', [colorTestSample(t.label)], { ...base, ink: t.ink, red: t.red ?? base.red });
+    await printOrient('portrait', [colorTestSample(t.label)], { ...base, size: 'full', ink: t.ink, red: t.red ?? base.red });
   }
 }
 
@@ -96,7 +100,7 @@ export async function sendCnColorTests() {
     for (const t of CN_COLOR_TESTS) {
       await printBridge.publishCnSign(useQueueStore.getState().config, {
         orient: 'portrait',
-        settings: { ...base, ink: t.ink, red: t.red ?? base.red },
+        settings: { ...base, size: 'full', ink: t.ink, red: t.red ?? base.red },
         items: [colorTestSample(t.label)],
       });
     }

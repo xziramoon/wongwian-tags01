@@ -1,13 +1,25 @@
 import { useMemo } from 'react';
 import { useQueueStore } from '../store/queueStore';
 import { CnSignTag } from './CnSignTag';
-import { CN_SHEET, cnScale } from './config';
+import { CnTentCard } from './CnTentTag';
+import { CN_SHEET, CN_TENT, cnScale } from './config';
 import { queueToCnData, type CnSignData } from './data';
 import { useCnSettings, useCnStore } from './store';
 
 /* ย่อป้ายทั้งแผ่นลงให้ดูบนจอ (วาดเป็น มม. จริงแล้ว scale) */
 export function CnScaled({ data, scale }: { data: CnSignData; scale: number }) {
   const settings = useCnSettings();
+  if (settings.size === 'tent') {
+    const w = CN_TENT.w * scale;
+    const h = CN_TENT.h * 2 * scale;
+    return (
+      <div className="cn-prev" style={{ width: `${w}mm`, height: `${h}mm` }}>
+        <div className="cn-prev-inner" style={{ transform: `scale(${scale})` }}>
+          <CnTentCard data={data} settings={settings} />
+        </div>
+      </div>
+    );
+  }
   const k = cnScale(settings.size);
   const w = (data.orient === 'portrait' ? CN_SHEET.short : CN_SHEET.long) * k;
   const h = (data.orient === 'portrait' ? CN_SHEET.long : CN_SHEET.short) * k;
@@ -37,7 +49,9 @@ export function CnPreview() {
           <div key={i} className="cn-area-item">
             <CnScaled data={d} scale={0.34} />
             <span className="flip-cap">
-              {d.style === 'strip' ? 'แถบตั้ง' : 'แผ่นป้ายบน'} · {settings.size === 'half' ? 'ครึ่ง A4' : 'A4'} {d.orient === 'portrait' ? 'แนวตั้ง' : 'แนวนอน'} × {d.qty} แผ่น
+              {settings.size === 'tent'
+                ? `เต็นท์ชั้นล่าง · พับครึ่งตั้ง × ${d.qty} ใบ`
+                : `${d.style === 'strip' ? 'แถบตั้ง' : 'แผ่นป้ายบน'} · ${settings.size === 'half' ? 'ครึ่ง A4' : 'A4'} ${d.orient === 'portrait' ? 'แนวตั้ง' : 'แนวนอน'} × ${d.qty} แผ่น`}
             </span>
           </div>
         ))}
@@ -54,6 +68,20 @@ export function CnSheets() {
   const pages = job.items.flatMap((d) => Array.from({ length: d.qty }, () => d));
   const s = job.settings ?? settings;
   const o = job.orient === 'portrait' ? 'p' : 'l';
+  if (s.size === 'tent') {
+    const chunks = Array.from({ length: Math.ceil(pages.length / CN_TENT.perSheet) }, (_, i) => pages.slice(i * CN_TENT.perSheet, (i + 1) * CN_TENT.perSheet));
+    return (
+      <div id="cn-sheets">
+        {chunks.map((chunk, i) => (
+          <div key={i} className="cn-sheet cn-sheet-p cn-sheet-tent">
+            {chunk.map((d, j) => (
+              <CnTentCard key={j} data={d} settings={s} />
+            ))}
+          </div>
+        ))}
+      </div>
+    );
+  }
   if (s.size === 'half') {
     const pairs = Array.from({ length: Math.ceil(pages.length / 2) }, (_, i) => pages.slice(i * 2, i * 2 + 2));
     return (

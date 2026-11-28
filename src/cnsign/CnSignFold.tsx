@@ -110,7 +110,7 @@ export default function CnSignFold() {
                   </button>
                 ))}
               </div>
-              <span className="fold-hint">ครึ่ง A4 = ย่อป้าย พิมพ์ 2 ใบต่อแผ่น A4 แล้วตัดครึ่ง (ป้ายตั้งวางซ้าย-ขวา · ป้ายนอนวางบน-ล่าง)</span>
+              <span className="fold-hint">ครึ่ง A4 = ย่อป้าย 2 ใบ/แผ่น แล้วตัดครึ่ง · เต็นท์ชั้นล่าง = ป้ายเล็ก 10×4.2 ซม. ราคาปลีก+ราคายกลังเด่น พับตั้งบนชั้น 6 ใบ/แผ่น</span>
             </div>
             {TEXTS.map(({ key, label }) => (
               <div key={key}>
