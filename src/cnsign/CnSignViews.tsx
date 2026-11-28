@@ -12,7 +12,7 @@ export function CnScaled({ data, scale }: { data: CnSignData; scale: number }) {
   if (settings.size === 'tent') {
     const tk = clampTentScale(settings.tentScale);
     const w = CN_TENT.w * tk * scale;
-    const h = CN_TENT.h * 2 * tk * scale;
+    const h = CN_TENT.cardH * tk * scale;
     return (
       <div className="cn-prev" style={{ width: `${w}mm`, height: `${h}mm` }}>
         <div className="cn-prev-inner" style={{ transform: `scale(${scale})` }}>
