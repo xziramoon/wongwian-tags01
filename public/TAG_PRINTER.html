@@ -739,7 +739,7 @@
   }
   .cn-tent-u { font-weight: 800; font-size: 4.2mm; line-height: 1; color: #111; }
   .cn-tent-u2 { font-size: 3.6mm; }
-  .cn-tent-card { width: 100mm; height: 84mm; display: flex; flex-direction: column; }
+  .cn-tent-card { width: 100mm; height: 84mm; display: flex; flex-direction: column; outline: 0.2mm solid #9a9a9a; outline-offset: -0.1mm; }
   .cn-tent-fold { flex: none; height: 0; border-top: 0.3mm dashed #C0141C; }
   .cn-sheet-tent { width: 200mm; height: 287mm; display: grid; grid-template-columns: 100mm 100mm; grid-auto-rows: 84mm; align-content: start; }
   .cn-mono.cn-tent .cn-tent-pl { background: #fff; color: #111; }
@@ -794,7 +794,7 @@
  * และ src/constants.ts: ABLY_API_KEY / PRINT_TAGS_CHANNEL / PRINT_EVENT_NAME)
  * ใช้ wss พอร์ต 443 เท่านั้น ทนไฟร์วอลล์ Wi-Fi ร้าน/ออฟฟิศทั่วไป
  * ============================================================ */
-var PRINTER_BUILD = '2026-11-28f'; /* ⚠️ เปลี่ยนทุกครั้งที่แก้ไฟล์นี้ — เครื่องพิมพ์ที่เปิดค้างจะรีโหลดเองภายใน 5 นาที */
+var PRINTER_BUILD = '2026-11-28g'; /* ⚠️ เปลี่ยนทุกครั้งที่แก้ไฟล์นี้ — เครื่องพิมพ์ที่เปิดค้างจะรีโหลดเองภายใน 5 นาที */
 var ABLY_API_KEY = '8nH3AQ.PvSlnw:CWEkBBL-RYpuLLgRyfLQIxivigFmhnbd2EzDD3oZvh8';
 var CHANNEL_NAME = 'branch-nuea-print-tags';
 var EVENT_NAME = 'print';
