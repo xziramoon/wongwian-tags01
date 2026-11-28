@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useQueueStore } from '../store/queueStore';
 import { CnScaled } from './CnSignViews';
-import { CN_INK_LEVELS, CN_ORIENTS, CN_REDS, CN_SIZES, CN_STYLES, CN_TENT_SCALE, clampTentScale, tentGrid, DEFAULT_CN_SETTINGS, type CnSignSettings } from './config';
+import { CN_INK_LEVELS, CN_ORIENTS, CN_REDS, CN_A4_SIZES, CN_STYLES, CN_TENT_SCALE, clampTentScale, tentGrid, DEFAULT_CN_SETTINGS, type CnSignSettings } from './config';
 import { cnPageCount, queueToCnData, type CnSignData } from './data';
 import { printCnColorTests, printCnSign, sendCnColorTests, sendCnSignRemote } from './print';
 import { useCnSettings, useCnStore } from './store';
@@ -32,6 +32,7 @@ export default function CnSignFold() {
   const settings = useCnSettings();
   const update = useCnStore((s) => s.updateSetting);
   const reset = useCnStore((s) => s.resetSettings);
+  const a4Size = raw.size === 'tent' ? 'full' : raw.size;
   const queue = useQueueStore((s) => s.queue);
   const config = useQueueStore((s) => s.config);
 
@@ -78,7 +79,7 @@ export default function CnSignFold() {
             ตั้งค่าป้ายจีน A4 <span className="fold-hint" style={{ marginLeft: 'auto' }}>พรีวิวสด</span>
           </div>
           <div className="cn-fold-prev">
-            <CnScaled data={previewData} scale={previewData.orient === 'portrait' ? 0.3 : 0.26} />
+            <CnScaled data={previewData} scale={previewData.orient === 'portrait' ? 0.3 : 0.26} view="a4" />
           </div>
           <div className="cfg-grid">
             <div className="cfg-full">
@@ -102,33 +103,16 @@ export default function CnSignFold() {
               </div>
             </div>
             <div className="cfg-full">
-              <span className="cfg-lbl">ขนาดป้าย</span>
+              <span className="cfg-lbl">ขนาดกระดาษป้ายจีน</span>
               <div className="flip-theme-row">
-                {CN_SIZES.map((t) => (
-                  <button key={t.value} className="btn btn-preset" aria-pressed={raw.size === t.value} onClick={() => update('size', t.value)}>
+                {CN_A4_SIZES.map((t) => (
+                  <button key={t.value} className="btn btn-preset" aria-pressed={a4Size === t.value} onClick={() => update('size', t.value)}>
                     {t.label}
                   </button>
                 ))}
               </div>
-              <span className="fold-hint">ครึ่ง A4 = ย่อป้าย 2 ใบ/แผ่น แล้วตัดครึ่ง · เต็นท์ชั้นล่าง = ป้ายเล็ก 10×4.2 ซม. ราคาปลีก+ราคายกลังเด่น พับตั้งบนชั้น ปรับขนาดได้</span>
+              <span className="fold-hint">ครึ่ง A4 = ย่อป้าย 2 ใบ/แผ่น แล้วตัดครึ่ง (ป้ายเต็นท์ตั้งค่าแยกอยู่ในกรอบถัดลงไป)</span>
             </div>
-            {raw.size === 'tent' && (
-              <div className="cfg-full">
-                <span className="cfg-lbl">ขนาดป้ายเต็นท์ {Math.round(clampTentScale(raw.tentScale) * 100)}%</span>
-                <input type="range" min={Math.round(CN_TENT_SCALE.min * 100)} max={Math.round(CN_TENT_SCALE.max * 100)} step={Math.round(CN_TENT_SCALE.step * 100)} value={Math.round(clampTentScale(raw.tentScale) * 100)} onChange={(e) => update('tentScale', Number(e.target.value) / 100)} style={{ width: '100%' }} />
-                <div className="flip-theme-row">
-                  {[100, 120, 140, 200].map((p) => (
-                    <button key={p} className="btn btn-preset" aria-pressed={Math.round(clampTentScale(raw.tentScale) * 100) === p} onClick={() => update('tentScale', p / 100)}>
-                      {p}%{p === 100 ? ' เล็ก' : p === 140 ? ' ใหญ่' : p === 200 ? ' เท่า A4' : ''}
-                    </button>
-                  ))}
-                </div>
-                <span className="fold-hint">
-                  {tentGrid(raw.tentScale).perSheet} ใบ/แผ่น A4 ({tentGrid(raw.tentScale).cols} × {tentGrid(raw.tentScale).rows}) · สูงพับตั้งประมาณ {tentGrid(raw.tentScale).foldedCm.toFixed(1)} ซม.
-                  {tentGrid(raw.tentScale).foldedCm > 4 ? ' (เกิน 4 ซม.)' : ''}
-                </span>
-              </div>
-            )}
             {TEXTS.map(({ key, label }) => (
               <div key={key}>
                 <span className="cfg-lbl">{label}</span>
@@ -174,6 +158,37 @@ export default function CnSignFold() {
               คืนค่าเริ่มต้น
             </button>
           </div>
+        </div>
+        <div className="panel">
+          <div className="p-lbl">
+            ตั้งค่าป้ายเต็นท์ชั้นล่าง <span className="fold-hint" style={{ marginLeft: 'auto' }}>พรีวิวสด</span>
+          </div>
+          <div className="cn-fold-prev">
+            <CnScaled data={previewData} scale={0.3} view="tent" />
+          </div>
+          <div className="cb-wrap">
+            <input type="checkbox" id="cn-tent-on" checked={raw.tentOn || raw.size === 'tent'} onChange={(e) => { update('tentOn', e.target.checked); if (raw.size === 'tent') update('size', 'full'); }} />
+            <label htmlFor="cn-tent-on">พิมพ์ป้ายจีนเป็นเต็นท์ชั้นล่าง (ป้ายเล็ก 10×4.2 ซม. ราคาปลีก+ราคายกลังเด่น พับตั้งบนชั้น มีฐานกับแถบกาว)</label>
+          </div>
+          <div className="cfg-grid">
+          <div className="cfg-full">
+            <span className="cfg-lbl">ขนาดป้ายเต็นท์ {Math.round(clampTentScale(raw.tentScale) * 100)}%</span>
+            <input type="range" min={Math.round(CN_TENT_SCALE.min * 100)} max={Math.round(CN_TENT_SCALE.max * 100)} step={Math.round(CN_TENT_SCALE.step * 100)} value={Math.round(clampTentScale(raw.tentScale) * 100)} onChange={(e) => update('tentScale', Number(e.target.value) / 100)} style={{ width: '100%' }} />
+            <div className="flip-theme-row">
+              {[100, 120, 140, 200].map((p) => (
+                <button key={p} className="btn btn-preset" aria-pressed={Math.round(clampTentScale(raw.tentScale) * 100) === p} onClick={() => update('tentScale', p / 100)}>
+                  {p}%{p === 100 ? ' เล็ก' : p === 140 ? ' ใหญ่' : p === 200 ? ' เท่า A4' : ''}
+                </button>
+              ))}
+            </div>
+            <span className="fold-hint">
+              {tentGrid(raw.tentScale).perSheet} ใบ/แผ่น A4 ({tentGrid(raw.tentScale).cols} × {tentGrid(raw.tentScale).rows}) · สูงพับตั้งประมาณ {tentGrid(raw.tentScale).foldedCm.toFixed(1)} ซม.
+              {tentGrid(raw.tentScale).foldedCm > 4 ? ' (เกิน 4 ซม.)' : ''}
+            </span>
+          </div>
+
+          </div>
+          <span className="fold-hint">ใช้ตราจีน หน่วยราคา และสีจากกรอบ "ตั้งค่าป้ายจีน A4" · ปิดสวิตช์ = พิมพ์ป้ายจีน A4 ตามปกติ</span>
         </div>
       </div>
     </details>

@@ -2,13 +2,15 @@ import { useMemo } from 'react';
 import { useQueueStore } from '../store/queueStore';
 import { CnSignTag } from './CnSignTag';
 import { CnTentCard } from './CnTentTag';
-import { CN_SHEET, CN_TENT, clampTentScale, cnScale, tentGrid } from './config';
+import { CN_SHEET, CN_TENT, clampTentScale, cnA4Size, cnScale, tentGrid } from './config';
 import { queueToCnData, type CnSignData } from './data';
 import { useCnSettings, useCnStore } from './store';
 
 /* ย่อป้ายทั้งแผ่นลงให้ดูบนจอ (วาดเป็น มม. จริงแล้ว scale) */
-export function CnScaled({ data, scale }: { data: CnSignData; scale: number }) {
-  const settings = useCnSettings();
+export function CnScaled({ data, scale, view }: { data: CnSignData; scale: number; view?: 'a4' | 'tent' }) {
+  const eff = useCnSettings();
+  const rawSize = useCnStore((s) => cnA4Size(s.settings));
+  const settings = view ? { ...eff, size: view === 'tent' ? ('tent' as const) : rawSize } : eff; // view = ล็อกพรีวิวเฉพาะป้ายจีน A4 หรือเต็นท์
   if (settings.size === 'tent') {
     const tk = clampTentScale(settings.tentScale);
     const w = CN_TENT.w * tk * scale;
