@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useQueueStore } from '../store/queueStore';
 import { CnSignTag } from './CnSignTag';
 import { CnTentCard } from './CnTentTag';
-import { CN_SHEET, CN_TENT, cnScale } from './config';
+import { CN_SHEET, CN_TENT, clampTentScale, cnScale, tentGrid } from './config';
 import { queueToCnData, type CnSignData } from './data';
 import { useCnSettings, useCnStore } from './store';
 
@@ -10,8 +10,9 @@ import { useCnSettings, useCnStore } from './store';
 export function CnScaled({ data, scale }: { data: CnSignData; scale: number }) {
   const settings = useCnSettings();
   if (settings.size === 'tent') {
-    const w = CN_TENT.w * scale;
-    const h = CN_TENT.h * 2 * scale;
+    const tk = clampTentScale(settings.tentScale);
+    const w = CN_TENT.w * tk * scale;
+    const h = CN_TENT.h * 2 * tk * scale;
     return (
       <div className="cn-prev" style={{ width: `${w}mm`, height: `${h}mm` }}>
         <div className="cn-prev-inner" style={{ transform: `scale(${scale})` }}>
@@ -69,11 +70,12 @@ export function CnSheets() {
   const s = job.settings ?? settings;
   const o = job.orient === 'portrait' ? 'p' : 'l';
   if (s.size === 'tent') {
-    const chunks = Array.from({ length: Math.ceil(pages.length / CN_TENT.perSheet) }, (_, i) => pages.slice(i * CN_TENT.perSheet, (i + 1) * CN_TENT.perSheet));
+    const g = tentGrid(s.tentScale);
+    const chunks = Array.from({ length: Math.ceil(pages.length / g.perSheet) }, (_, i) => pages.slice(i * g.perSheet, (i + 1) * g.perSheet));
     return (
       <div id="cn-sheets">
         {chunks.map((chunk, i) => (
-          <div key={i} className="cn-sheet cn-sheet-p cn-sheet-tent">
+          <div key={i} className="cn-sheet cn-sheet-p cn-sheet-tent" style={{ gridTemplateColumns: `repeat(${g.cols}, ${g.cardW}mm)`, gridAutoRows: `${g.cardH}mm` }}>
             {chunk.map((d, j) => (
               <CnTentCard key={j} data={d} settings={s} />
             ))}
