@@ -794,7 +794,7 @@
  * และ src/constants.ts: ABLY_API_KEY / PRINT_TAGS_CHANNEL / PRINT_EVENT_NAME)
  * ใช้ wss พอร์ต 443 เท่านั้น ทนไฟร์วอลล์ Wi-Fi ร้าน/ออฟฟิศทั่วไป
  * ============================================================ */
-var PRINTER_BUILD = '2026-11-28d'; /* ⚠️ เปลี่ยนทุกครั้งที่แก้ไฟล์นี้ — เครื่องพิมพ์ที่เปิดค้างจะรีโหลดเองภายใน 5 นาที */
+var PRINTER_BUILD = '2026-11-28e'; /* ⚠️ เปลี่ยนทุกครั้งที่แก้ไฟล์นี้ — เครื่องพิมพ์ที่เปิดค้างจะรีโหลดเองภายใน 5 นาที */
 var ABLY_API_KEY = '8nH3AQ.PvSlnw:CWEkBBL-RYpuLLgRyfLQIxivigFmhnbd2EzDD3oZvh8';
 var CHANNEL_NAME = 'branch-nuea-print-tags';
 var EVENT_NAME = 'print';
@@ -1939,7 +1939,7 @@ function normalizeCnItem(raw) {
   var q = raw || {};
   var str = function (k) { return String(q[k] != null ? q[k] : ''); };
   return {
-    name: str('name'), size: str('size'), price: str('price'), packLabel: str('packLabel'), packPrice: str('packPrice'),
+    name: str('name'), size: str('size'), price: str('price'), packLabel: str('packLabel'), unit: str('unit'), packPrice: str('packPrice'),
     barcode: str('barcode'), branch: str('branch') || 'สาขาวงเวียน',
     style: q.style === 'plaque' ? 'plaque' : 'strip',
     orient: q.orient === 'landscape' ? 'landscape' : 'portrait',
@@ -2034,7 +2034,7 @@ function cnTentFaceHTML(d, s, flip) {
   var nm = d.size ? d.name + ' ' + d.size : d.name;
   return '<div class="' + cls + '" style="--cn-red:' + escapeHTML(red) + ';--cn-stroke:' + CN_INK_PARAMS[s.ink].stroke + 'mm">' +
     '<div class="cn-tent-hd"><span class="cn-tent-pl">' + escapeHTML(s.shopCn) + '</span><span class="cn-tent-nm">' + escapeHTML(nm) + '</span><span class="cn-tent-sp"></span><span class="cn-tent-bc">' + escapeHTML(d.barcode) + '</span></div>' +
-    '<div class="cn-tent-body"><div class="cn-tent-c cn-tent-c1' + (pack ? '' : ' solo') + '"><span class="cn-tent-lab">ราคาปลีก</span><div class="cn-tent-r"><span class="cn-tent-n" style="font-size:' + pf.toFixed(2) + 'mm">' + escapeHTML(d.price) + '</span><span class="cn-tent-u">' + escapeHTML(s.unit) + '</span></div></div>' +
+    '<div class="cn-tent-body"><div class="cn-tent-c cn-tent-c1' + (pack ? '' : ' solo') + '"><span class="cn-tent-lab">' + escapeHTML(String(d.unit || '').trim() || 'ปลีก') + '</span><div class="cn-tent-r"><span class="cn-tent-n" style="font-size:' + pf.toFixed(2) + 'mm">' + escapeHTML(d.price) + '</span><span class="cn-tent-u">' + escapeHTML(s.unit) + '</span></div></div>' +
     (pack ? '<div class="cn-tent-c cn-tent-c2"><span class="cn-tent-lab">' + escapeHTML(d.packLabel) + '</span><div class="cn-tent-r"><span class="cn-tent-n" style="font-size:' + kf.toFixed(2) + 'mm">' + escapeHTML(d.packPrice) + '</span><span class="cn-tent-u cn-tent-u2">บ.</span></div></div>' : '') +
     '</div></div>';
 }
