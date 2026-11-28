@@ -794,7 +794,7 @@
  * และ src/constants.ts: ABLY_API_KEY / PRINT_TAGS_CHANNEL / PRINT_EVENT_NAME)
  * ใช้ wss พอร์ต 443 เท่านั้น ทนไฟร์วอลล์ Wi-Fi ร้าน/ออฟฟิศทั่วไป
  * ============================================================ */
-var PRINTER_BUILD = '2026-11-28e'; /* ⚠️ เปลี่ยนทุกครั้งที่แก้ไฟล์นี้ — เครื่องพิมพ์ที่เปิดค้างจะรีโหลดเองภายใน 5 นาที */
+var PRINTER_BUILD = '2026-11-28f'; /* ⚠️ เปลี่ยนทุกครั้งที่แก้ไฟล์นี้ — เครื่องพิมพ์ที่เปิดค้างจะรีโหลดเองภายใน 5 นาที */
 var ABLY_API_KEY = '8nH3AQ.PvSlnw:CWEkBBL-RYpuLLgRyfLQIxivigFmhnbd2EzDD3oZvh8';
 var CHANNEL_NAME = 'branch-nuea-print-tags';
 var EVENT_NAME = 'print';
@@ -1587,6 +1587,7 @@ function normalizeFlipSettings(raw) {
   });
   m.mono = m.mono === true;
   m.size = m.size === 'half' ? 'half' : m.size === 'tent' ? 'tent' : 'full';
+  m.tentScale = cnClampTent(m.tentScale);
   if (m.theme !== 'ink' && m.theme !== 'korean' && m.theme !== 'plain') m.theme = 'ink';
   m.priceFont = typeof m.priceFont === 'string' ? m.priceFont : '';
   if (!/^#[0-9a-f]{3,8}$/i.test(String(m.red))) m.red = FLIP_DEFAULTS.red;
@@ -1897,7 +1898,7 @@ function printFlipSheets() {
  * payload: data.cnsign = { orient: 'portrait'|'landscape', settings, items:[CnSignData] }
  * ถ้าแก้ต้นทาง ต้องแก้ที่นี่ด้วย
  * ============================================================ */
-var CN_DEFAULTS = { style: 'strip', orient: 'portrait', size: 'full', shopCn: '黄六盛', shopTh: 'อึ้งลักเส็ง', corner: 'ปลีก-ส่ง', unit: 'บาท', red: '#C0141C', mono: false, ink: 'rich' };
+var CN_DEFAULTS = { style: 'strip', orient: 'portrait', size: 'full', tentScale: 1, shopCn: '黄六盛', shopTh: 'อึ้งลักเส็ง', corner: 'ปลีก-ส่ง', unit: 'บาท', red: '#C0141C', mono: false, ink: 'rich' };
 /* ความเข้มสี (ตรงกับ src/cnsign/config.ts): l = คูณความสว่างแดง · s = คูณความอิ่มสี · stroke = ขอบหนาเพิ่มให้ตัวเลขแดง (มม.) */
 var CN_INK_PARAMS = { normal: { l: 1, s: 1, stroke: 0 }, rich: { l: 0.88, s: 1.08, stroke: 0.35 }, max: { l: 0.76, s: 1.15, stroke: 0.7 } };
 function cnBoostRed(hex, ink) {
@@ -2020,7 +2021,14 @@ function loadCnFonts(s) {
 }
 
 /* ป้ายเต็นท์ชั้นล่าง (settings.size = 'tent') — ตรงกับ src/cnsign/CnTentTag.tsx + config.ts (CN_TENT / tentFontMm) */
-var CN_TENT = { pieceAvail: 46, pieceCap: 26, soloAvail: 72, soloCap: 30, packAvail: 37, packCap: 20, perSheet: 6 };
+var CN_TENT = { pieceAvail: 46, pieceCap: 26, soloAvail: 72, soloCap: 30, packAvail: 37, packCap: 20 };
+/* ปรับขนาดป้ายเต็นท์ (ตรงกับ clampTentScale / tentGrid ใน src/cnsign/config.ts) */
+function cnClampTent(k) { var n = Number(k); return isFinite(n) && n > 0 ? Math.min(1.5, Math.max(0.7, n)) : 1; }
+function cnTentGrid(k) {
+  var s = cnClampTent(k), cw = 100 * s, ch = 84 * s;
+  var cols = Math.max(1, Math.floor(200 / cw)), rows = Math.max(1, Math.floor(287 / ch));
+  return { cols: cols, rows: rows, per: cols * rows, cw: cw, ch: ch };
+}
 function cnTentFont(text, availMm, capMm) {
   var w = Array.from(String(text)).reduce(function (n, c) { return n + (c === ',' || c === '.' ? 0.3 : 0.64); }, 0.1);
   return Math.min(capMm, availMm / Math.max(w, 1));
@@ -2039,7 +2047,7 @@ function cnTentFaceHTML(d, s, flip) {
     '</div></div>';
 }
 function cnTentCardHTML(d, s) {
-  return '<div class="cn-tent-card">' + cnTentFaceHTML(d, s, true) + '<div class="cn-tent-fold"></div>' + cnTentFaceHTML(d, s, false) + '</div>';
+  return '<div class="cn-tent-card"' + (s.tentScale === 1 ? '' : ' style="zoom:' + s.tentScale + '"') + '>' + cnTentFaceHTML(d, s, true) + '<div class="cn-tent-fold"></div>' + cnTentFaceHTML(d, s, false) + '</div>';
 }
 
 function renderCnSign(cn) {
@@ -2052,13 +2060,14 @@ function renderCnSign(cn) {
       var cards = [];
       items.forEach(function (d) { for (var k = 0; k < d.qty; k++) cards.push(cnTentCardHTML(d, s)); });
       var thtml = '';
-      for (var i = 0; i < cards.length; i += CN_TENT.perSheet) {
-        thtml += '<div class="cn-sheet cn-sheet-p cn-sheet-tent">' + cards.slice(i, i + CN_TENT.perSheet).join('') + '</div>';
+      var g = cnTentGrid(s.tentScale);
+      for (var i = 0; i < cards.length; i += g.per) {
+        thtml += '<div class="cn-sheet cn-sheet-p cn-sheet-tent" style="grid-template-columns:repeat(' + g.cols + ',' + g.cw + 'mm);grid-auto-rows:' + g.ch + 'mm">' + cards.slice(i, i + g.per).join('') + '</div>';
       }
       document.getElementById('cn-sheets').innerHTML = thtml;
       document.body.classList.remove('mode-flip');
       document.body.classList.add('mode-cn');
-      return { count: cards.length, orient: 'portrait', half: false, tent: true, sheets: Math.ceil(cards.length / CN_TENT.perSheet) };
+      return { count: cards.length, orient: 'portrait', half: false, tent: true, sheets: Math.ceil(cards.length / cnTentGrid(s.tentScale).per) };
     });
   }
   return loadCnFonts(s).then(function () {
