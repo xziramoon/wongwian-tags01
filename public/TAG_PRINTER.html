@@ -741,7 +741,7 @@
   .cn-tent-u2 { font-size: 3.6mm; }
   .cn-tent-card { width: 100mm; height: 121mm; display: flex; flex-direction: column; outline: 0.2mm solid #9a9a9a; outline-offset: -0.1mm; }
   .cn-tent-base, .cn-tent-tab { flex: none; display: flex; align-items: center; justify-content: center; color: #aaa; font-size: 3mm; letter-spacing: 0.3px; }
-  .cn-tent-base { height: 30mm; }
+  .cn-tent-base { height: 30mm; background: #dcdcdc; color: #666; font-weight: 600; }
   .cn-tent-tab { height: 7mm; background: repeating-linear-gradient(135deg, #fff 0 1.2mm, #ececec 1.2mm 2.4mm); }
   .cn-tent-fold { flex: none; height: 0; border-top: 0.3mm dashed #C0141C; }
   .cn-sheet-tent { width: 200mm; height: 287mm; display: grid; grid-template-columns: 100mm 100mm; grid-auto-rows: 121mm; align-content: start; }
@@ -797,7 +797,7 @@
  * และ src/constants.ts: ABLY_API_KEY / PRINT_TAGS_CHANNEL / PRINT_EVENT_NAME)
  * ใช้ wss พอร์ต 443 เท่านั้น ทนไฟร์วอลล์ Wi-Fi ร้าน/ออฟฟิศทั่วไป
  * ============================================================ */
-var PRINTER_BUILD = '2026-11-28h'; /* ⚠️ เปลี่ยนทุกครั้งที่แก้ไฟล์นี้ — เครื่องพิมพ์ที่เปิดค้างจะรีโหลดเองภายใน 5 นาที */
+var PRINTER_BUILD = '2026-11-28i'; /* ⚠️ เปลี่ยนทุกครั้งที่แก้ไฟล์นี้ — เครื่องพิมพ์ที่เปิดค้างจะรีโหลดเองภายใน 5 นาที */
 var ABLY_API_KEY = '8nH3AQ.PvSlnw:CWEkBBL-RYpuLLgRyfLQIxivigFmhnbd2EzDD3oZvh8';
 var CHANNEL_NAME = 'branch-nuea-print-tags';
 var EVENT_NAME = 'print';
@@ -2026,7 +2026,7 @@ function loadCnFonts(s) {
 /* ป้ายเต็นท์ชั้นล่าง (settings.size = 'tent') — ตรงกับ src/cnsign/CnTentTag.tsx + config.ts (CN_TENT / tentFontMm) */
 var CN_TENT = { pieceAvail: 46, pieceCap: 26, soloAvail: 72, soloCap: 30, packAvail: 37, packCap: 20 };
 /* ปรับขนาดป้ายเต็นท์ (ตรงกับ clampTentScale / tentGrid ใน src/cnsign/config.ts) */
-function cnClampTent(k) { var n = Number(k); return isFinite(n) && n > 0 ? Math.min(1.5, Math.max(0.7, n)) : 1; }
+function cnClampTent(k) { var n = Number(k); return isFinite(n) && n > 0 ? Math.min(2, Math.max(0.7, n)) : 1; }
 function cnTentGrid(k) {
   var s = cnClampTent(k), cw = 100 * s, ch = 121 * s;
   var cols = Math.max(1, Math.floor(200 / cw)), rows = Math.max(1, Math.floor(287 / ch));
@@ -2050,7 +2050,7 @@ function cnTentFaceHTML(d, s, flip) {
     '</div></div>';
 }
 function cnTentCardHTML(d, s) {
-  return '<div class="cn-tent-card"' + (s.tentScale === 1 ? '' : ' style="zoom:' + s.tentScale + '"') + '>' + cnTentFaceHTML(d, s, true) + '<div class="cn-tent-fold"></div>' + cnTentFaceHTML(d, s, false) + '<div class="cn-tent-fold"></div><div class="cn-tent-base">ฐาน · พับเข้าด้านใน</div><div class="cn-tent-fold"></div><div class="cn-tent-tab">แถบกาว</div></div>';
+  return '<div class="cn-tent-card"' + (s.tentScale === 1 ? '' : ' style="zoom:' + s.tentScale + '"') + '>' + cnTentFaceHTML(d, s, true) + '<div class="cn-tent-fold"></div>' + cnTentFaceHTML(d, s, false) + '<div class="cn-tent-fold"></div><div class="cn-tent-base">ฐาน — ไม่ใช่ป้าย พับเข้าด้านใน</div><div class="cn-tent-fold"></div><div class="cn-tent-tab">แถบกาว</div></div>';
 }
 
 function renderCnSign(cn) {
