@@ -720,13 +720,14 @@
   }
   .cn-tent *, .cn-tent *::before, .cn-tent *::after { box-sizing: border-box; }
   .cn-tent-flip { transform: rotate(180deg); }
-  .cn-tent-hd { flex: none; height: 8mm; background: #111; color: #fff; display: flex; align-items: center; gap: 2mm; padding: 0 2.5mm; font-weight: 600; font-size: 3.8mm; white-space: nowrap; }
+  .cn-tent-hd { flex: none; min-height: 8mm; background: #111; color: #fff; display: flex; align-items: center; gap: 2mm; padding: 0.8mm 2.5mm; font-weight: 600; font-size: 3.8mm; }
   .cn-tent-pl { flex: none; background: var(--cn-red); padding: 0 1.5mm; font-family: 'Noto Serif SC', serif; font-weight: 900; font-size: 4.4mm; line-height: 1.35; }
-  .cn-tent-nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-  .cn-tent-sz { flex: none; white-space: nowrap; }
-  .cn-tent-sp { flex: 1 1 0; }
+  /* ชื่อยาวตัดขึ้นบรรทัดใหม่ (สูงสุด 3 บรรทัด) แทน "..." — แถบดำสูงขึ้นเอง ช่องราคาหดตาม */
+  .cn-tent-nm { flex: 1 1 auto; min-width: 0; white-space: normal; overflow-wrap: anywhere; line-height: 1.12; max-height: 3.36em; overflow: hidden; }
+  .cn-tent-sz { white-space: nowrap; margin-left: 1.5mm; }
   .cn-tent-bc { flex: none; font-size: 2.8mm; color: #bbb; font-weight: 400; letter-spacing: 0.3px; }
-  .cn-tent-body { flex: 1 1 0; min-height: 0; display: flex; }
+  /* container-type: ให้ตัวเลขราคาหดตามความสูงที่เหลือ เมื่อชื่อยาวหลายบรรทัด (ดู tentPriceSize) */
+  .cn-tent-body { flex: 1 1 0; min-height: 0; display: flex; container-type: size; }
   .cn-tent-c { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; overflow: hidden; }
   .cn-tent-c1 { flex: 55 1 0; }
   .cn-tent-c1.solo { flex: 1 1 0; }
@@ -2039,6 +2040,8 @@ function cnTentFont(text, availMm, capMm) {
   var w = Array.from(String(text)).reduce(function (n, c) { return n + (c === ',' || c === '.' ? 0.3 : 0.64); }, 0.1);
   return Math.min(capMm, availMm / Math.max(w, 1));
 }
+/* ตัวเลขราคา: ไม่เกินความกว้างช่อง (mm) และไม่เกินความสูงที่เหลือหลังหัวช่อง (cqh ของ .cn-tent-body) — ตรงกับ tentPriceSize ใน CnTentTag.tsx */
+function cnTentPriceSize(fMm) { return 'min(' + fMm.toFixed(2) + 'mm, calc((100cqh - 6mm) / 0.95))'; }
 function cnTentFaceHTML(d, s, flip) {
   var pack = !!d.packPrice;
   var pf = cnTentFont(d.price, pack ? CN_TENT.pieceAvail : CN_TENT.soloAvail, pack ? CN_TENT.pieceCap : CN_TENT.soloCap);
@@ -2047,9 +2050,9 @@ function cnTentFaceHTML(d, s, flip) {
   var cls = 'cn-tent ' + (s.mono ? 'cn-mono' : 'cn-ink-' + s.ink) + (flip ? ' cn-tent-flip' : '');
   var nmStyle = (d.nameScale && d.nameScale !== 1) ? ' style="font-size:' + (3.8 * d.nameScale).toFixed(2) + 'mm"' : '';
   return '<div class="' + cls + '" style="--cn-red:' + escapeHTML(red) + ';--cn-stroke:' + CN_INK_PARAMS[s.ink].stroke + 'mm">' +
-    '<div class="cn-tent-hd"><span class="cn-tent-pl">' + escapeHTML(s.shopCn) + '</span><span class="cn-tent-nm"' + nmStyle + '>' + escapeHTML(d.name) + '</span>' + (d.size ? '<span class="cn-tent-sz">' + escapeHTML(d.size) + '</span>' : '') + '<span class="cn-tent-sp"></span><span class="cn-tent-bc">' + escapeHTML(d.barcode) + '</span></div>' +
-    '<div class="cn-tent-body"><div class="cn-tent-c cn-tent-c1' + (pack ? '' : ' solo') + '"><span class="cn-tent-lab">' + escapeHTML(String(d.unit || '').trim() || 'ปลีก') + '</span><div class="cn-tent-r"><span class="cn-tent-n" style="font-size:' + pf.toFixed(2) + 'mm">' + escapeHTML(d.price) + '</span><span class="cn-tent-u">' + escapeHTML(s.unit) + '</span></div></div>' +
-    (pack ? '<div class="cn-tent-c cn-tent-c2"><span class="cn-tent-lab">' + escapeHTML(d.packLabel) + '</span><div class="cn-tent-r"><span class="cn-tent-n" style="font-size:' + kf.toFixed(2) + 'mm">' + escapeHTML(d.packPrice) + '</span><span class="cn-tent-u cn-tent-u2">บ.</span></div></div>' : '') +
+    '<div class="cn-tent-hd"><span class="cn-tent-pl">' + escapeHTML(s.shopCn) + '</span><span class="cn-tent-nm"' + nmStyle + '>' + escapeHTML(d.name) + (d.size ? '<span class="cn-tent-sz">' + escapeHTML(d.size) + '</span>' : '') + '</span><span class="cn-tent-bc">' + escapeHTML(d.barcode) + '</span></div>' +
+    '<div class="cn-tent-body"><div class="cn-tent-c cn-tent-c1' + (pack ? '' : ' solo') + '"><span class="cn-tent-lab">' + escapeHTML(String(d.unit || '').trim() || 'ปลีก') + '</span><div class="cn-tent-r"><span class="cn-tent-n" style="font-size:' + cnTentPriceSize(pf) + '">' + escapeHTML(d.price) + '</span><span class="cn-tent-u">' + escapeHTML(s.unit) + '</span></div></div>' +
+    (pack ? '<div class="cn-tent-c cn-tent-c2"><span class="cn-tent-lab">' + escapeHTML(d.packLabel) + '</span><div class="cn-tent-r"><span class="cn-tent-n" style="font-size:' + cnTentPriceSize(kf) + '">' + escapeHTML(d.packPrice) + '</span><span class="cn-tent-u cn-tent-u2">บ.</span></div></div>' : '') +
     '</div></div>';
 }
 function cnTentCardHTML(d, s) {

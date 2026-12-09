@@ -3,6 +3,8 @@ import { CN_INK_PARAMS, CN_TENT, clampTentScale, cnRed, tentFontMm, type CnSignS
 import type { CnSignData } from './data';
 
 const mm = (n: number) => `${n.toFixed(2)}mm`;
+/* ตัวเลขราคา: ไม่เกินความกว้างช่อง (mm) และไม่เกินความสูงที่เหลือหลังหัวช่อง (cqh ของ .cn-tent-body) — ตรงกับ cnTentPriceSize ใน TAG_PRINTER.html */
+const tentPriceSize = (n: number) => `min(${mm(n)}, calc((100cqh - 6mm) / 0.95))`;
 
 /* ป้ายเต็นท์ชั้นล่าง (สูง ≤ 4 ซม. เมื่อพับตั้ง) — หน้าป้าย 100 × 42 มม.: ราคาปลีกซ้าย · ราคายกลังขวา · ชื่อเล็กในแถบดำ
  * โครงและชื่อ class ตรงกับตัวรับ public/TAG_PRINTER.html (cnTentFaceHTML) · สไตล์อยู่ใน styles/tag-cnsign.css */
@@ -17,16 +19,17 @@ export function CnTentFace({ data: d, settings: s, flip }: { data: CnSignData; s
     <div className={cls} style={style}>
       <div className="cn-tent-hd">
         <span className="cn-tent-pl">{s.shopCn}</span>
-        <span className="cn-tent-nm" style={d.nameScale && d.nameScale !== 1 ? { fontSize: mm(3.8 * d.nameScale) } : undefined}>{d.name}</span>
-        {d.size && <span className="cn-tent-sz">{d.size}</span>}
-        <span className="cn-tent-sp" />
+        <span className="cn-tent-nm" style={d.nameScale && d.nameScale !== 1 ? { fontSize: mm(3.8 * d.nameScale) } : undefined}>
+          {d.name}
+          {d.size && <span className="cn-tent-sz">{d.size}</span>}
+        </span>
         <span className="cn-tent-bc">{d.barcode}</span>
       </div>
       <div className="cn-tent-body">
         <div className={`cn-tent-c cn-tent-c1${pack ? '' : ' solo'}`}>
           <span className="cn-tent-lab">{(d.unit || '').trim() || 'ปลีก'}</span>
           <div className="cn-tent-r">
-            <span className="cn-tent-n" style={{ fontSize: mm(pf) }}>{d.price}</span>
+            <span className="cn-tent-n" style={{ fontSize: tentPriceSize(pf) }}>{d.price}</span>
             <span className="cn-tent-u">{s.unit}</span>
           </div>
         </div>
@@ -34,7 +37,7 @@ export function CnTentFace({ data: d, settings: s, flip }: { data: CnSignData; s
           <div className="cn-tent-c cn-tent-c2">
             <span className="cn-tent-lab">{d.packLabel}</span>
             <div className="cn-tent-r">
-              <span className="cn-tent-n" style={{ fontSize: mm(kf) }}>{d.packPrice}</span>
+              <span className="cn-tent-n" style={{ fontSize: tentPriceSize(kf) }}>{d.packPrice}</span>
               <span className="cn-tent-u cn-tent-u2">บ.</span>
             </div>
           </div>
