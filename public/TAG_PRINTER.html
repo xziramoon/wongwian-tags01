@@ -1949,6 +1949,8 @@ function normalizeCnItem(raw) {
     style: q.style === 'plaque' ? 'plaque' : 'strip',
     orient: q.orient === 'landscape' ? 'landscape' : 'portrait',
     qty: Math.max(1, parseInt(q.qty, 10) || 1),
+    /* สเกลชื่อจากสไลเดอร์ "ขนาดตัวหนังสือชื่อ" (ป้ายเต็นท์) — เดิมถูกทิ้งตรงนี้ ทำให้พิมพ์ออกมาขนาดตั้งต้นเสมอ */
+    nameScale: (function (n) { return isFinite(n) && n > 0 ? Math.min(2, Math.max(0.4, n)) : 1; })(parseFloat(q.nameScale)),
   };
 }
 function cnVariant(d) { return (d.style === 'strip' ? 's' : 'p') + (d.orient === 'portrait' ? 'p' : 'l'); }
